@@ -21,11 +21,11 @@ The classification target is whether the next session open to the following sess
 
 ## Dynamic watchlist research
 
-The optional `symbols` workflow input accepts **1–8 arbitrary supported ticker symbols** (e.g. `MSFT,AAPL,SPY`, examples only). If blank, it uses the single ticker or synthetic demo. The price provider supplies adjusted daily history; the scanner conservatively excludes today's potentially unfinished session. It computes trailing 20/60/200-session returns, moving-average alignment, annualized volatility and closing drawdown. These are descriptive research metrics, not forecasts or picks. Unsupported or insufficiently covered symbols are shown as unavailable.
+The optional `symbols` workflow input accepts **1–8 arbitrary supported ticker symbols** (e.g. `MSFT,AAPL,SPY`, examples only). If blank, it uses the single ticker or synthetic demo. The price provider supplies adjusted daily history; the scanner conservatively excludes today's potentially unfinished session. It computes trailing 20/60/200-session returns, moving-average alignment, annualized volatility and closing drawdown. These are descriptive research metrics, not forecasts or picks. Unsupported or insufficiently covered symbols are shown as unavailable. For a live watchlist, optional recent news is also tagged per symbol with source links, timestamps and explicit availability status; publication dates must precede collection time. The browser can query imported event tags, not independently verified events.
 
 ```bash
 python scan_market.py --symbols MSFT,AAPL,SPY --demo --out output/scan/trend_report.json
-python scan_market.py --symbols MSFT,AAPL,SPY --out output/scan/trend_report.json
+python scan_market.py --symbols MSFT,AAPL,SPY --news --out output/scan/trend_report.json
 ```
 
 The provider is optional and intended for personal research (see [yfinance terms notice](https://ranaroussi.github.io/yfinance/)); do not redistribute licensed data. No raw OHLCV or news articles are committed. The website accepts a local `trend_report.json` import for querying any symbols in that report, without uploading it. The GitHub Pages site has no credentials or real-time licensed market feed. A licensed data source and access-controlled backend are needed before providing live public quotes.

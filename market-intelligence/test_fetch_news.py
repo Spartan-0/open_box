@@ -12,3 +12,12 @@ class TestNews(unittest.TestCase):
         self.assertEqual(normalize([None,{"title":"test","link":"javascript:test","providerPublishTime":0}],t),[])
         self.assertIsNone(TICKER.fullmatch("https://example.com"))
 if __name__=="__main__": unittest.main()
+
+class TestEventContext(unittest.TestCase):
+    def test_event_tags_not_raw_headline(self):
+        from fetch_news import event_context
+        s={"status":"available","collected_at":"2026-12-18T00:00:00Z","provider":"example",
+           "articles":[{"headline":"Company signs a new contract","published_at":"2026-12-17T00:00:00Z","url":"https://example.com","publisher":"Example"}]}
+        e=event_context(s)["events"][0]
+        self.assertIn("contract or partnership",e["tags"])
+        self.assertNotIn("headline",e)

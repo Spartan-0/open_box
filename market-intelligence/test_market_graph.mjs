@@ -49,3 +49,10 @@ test("arbitrary ticker in imported trend report",()=>{
   assert.equal(answerTrendQuestion(r,"Who created this?"),null);
   assert.equal(answerTrendQuestion(r,"XYZ supply chain"),null);
 });
+test("imported arbitrary ticker news remains timestamped, sourced and unverified",()=>{
+  const r=validateTrendReport({kind:"open-box-trend-research",schema_version:1,source:"demo",generated_at:when,rows:[{ticker:"XYZ",as_of:"2026-12-17",trend:"mixed alignment",return_20d_pct:1,return_60d_pct:0,return_200d_pct:2,volatility_60d_annualized_pct:12,drawdown_60d_pct:5,news_context:{status:"available",collected_at:when,events:[{published_at:"2026-12-17T10:00:00Z",publisher:"Example",url:"https://example.com",tags:["contract or partnership"]}]}}]});
+  const reply=answerTrendQuestion(r,"XYZ latest news");
+  assert.match(reply,/contract or partnership/);
+  assert.match(reply,/https:\/\/example.com/);
+  assert.match(reply,/Not confirmed company events/);
+});

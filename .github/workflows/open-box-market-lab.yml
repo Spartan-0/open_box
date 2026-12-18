@@ -73,7 +73,7 @@ jobs:
             python scan_market.py --symbols SPY,MSFT,NVDA --demo --out output/run/trend_report.json
           else
             python -m pip install -r requirements-market.txt
-            python scan_market.py --symbols "${SYMBOLS:-$TICKER}" --out output/run/trend_report.json
+            python scan_market.py --symbols "${SYMBOLS:-$TICKER}" --news --out output/run/trend_report.json
           fi
       - name: Save report and virtual trade journal
         uses: actions/upload-artifact@v4

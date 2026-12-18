@@ -4,7 +4,7 @@ import argparse, json, math, statistics
 from datetime import date, datetime, timezone
 from pathlib import Path
 from market_lab import Bar, demo_bars, read_bars, write_bars
-from fetch_news import TICKER
+from fetch_news import TICKER, collect, event_context
 
 def parse_symbols(value):
     symbols=list(dict.fromkeys(s.strip().upper() for s in value.split(",") if s.strip()))
@@ -57,6 +57,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--symbols",required=True)
     p.add_argument("--demo",action="store_true")
+    p.add_argument("--news",action="store_true",help="Collect recent metadata for each live symbol; not historical model inputs.")
     p.add_argument("--prices-dir",type=Path)
     p.add_argument("--out",type=Path,required=True)
     a=p.parse_args()
@@ -67,6 +68,9 @@ def main():
     elif a.prices_dir: loader=lambda symbol:read_bars(a.prices_dir/(symbol+".csv")); source="User-provided historical OHLCV CSV"
     else: loader=download; source="Yahoo Finance via yfinance — personal research, adjusted daily history"
     results=scan(symbols,loader,source)
+    if a.news and not a.demo and not a.prices_dir:
+        for row in results["rows"]:
+            row["news_context"]=event_context(collect(row["ticker"]))
     a.out.parent.mkdir(parents=True,exist_ok=True)
     a.out.write_text(json.dumps(results,indent=2)+"\n")
     print(f"Computed {len(results['rows'])} symbol reports; {len(results['errors'])} unavailable. Research-only report: {a.out}")

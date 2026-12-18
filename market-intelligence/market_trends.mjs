@@ -10,6 +10,13 @@ export function validateTrendReport(report){
   const seen=new Set();
   for(const row of report.rows){
     if(!/^[A-Z0-9][A-Z0-9.^=-]{0,14}$/.test(row.ticker)||seen.has(row.ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(row.as_of)||!Number.isFinite(Date.parse(row.as_of))||!metrics.every(m=>Number.isFinite(row[m]))||!["positive alignment","negative alignment","mixed alignment"].includes(row.trend))throw Error("Invalid trend record");
+    const ctx=row.news_context;
+    if(ctx!==undefined){
+      if(!["available","empty","unavailable"].includes(ctx.status)||!Number.isFinite(Date.parse(ctx.collected_at))||!Array.isArray(ctx.events)||ctx.events.length>12)throw Error("Invalid news context");
+      for(const e of ctx.events){
+        if(typeof e.publisher!=="string"||!Array.isArray(e.tags)||!e.tags.every(t=>typeof t==="string")||!Number.isFinite(Date.parse(e.published_at))||Date.parse(e.published_at)>Date.parse(ctx.collected_at)||typeof e.url!=="string"||!/^https:\/\//i.test(e.url))throw Error("Invalid event provenance");
+      }
+    }
     seen.add(row.ticker);
   }
   return report;
@@ -18,6 +25,14 @@ export function answerTrendQuestion(report,question){
   if(!report)return null;
   const q=question.trim();
   const rows=report.rows.filter(r=>matchesTicker(q,r.ticker));
+  if(/\b(news|headlines|announcements|recent events)\b/i.test(q)&&rows.length&&!/\bwhat if\b/i.test(q)){
+    return rows.map(r=>{
+      const ctx=r.news_context;
+      if(!ctx)return r.ticker+": no recent-news context was collected in this report.";
+      return r.ticker+" | news context as of "+ctx.collected_at+" | "+ctx.status+"\n"+
+        (ctx.events.length?ctx.events.slice(0,6).map(e=>e.published_at+" | "+e.publisher+" | "+e.tags.join(", ")+"\n"+e.url).join("\n"):"No eligible event links.");
+    }).join("\n\n")+"\nProvider-associated keyword tags only; verify source articles. Not confirmed company events or a market forecast.";
+  }
   if(!rows.length&&!TR.test(q)&&!/^compare$/i.test(q))return null;
   // For graph/news questions, let the graph engine answer.
   if(/\b(supplier|suppliers|supply.chain|ceo|news|headline|contract|materials?|legal|shortage|what if|competitor)\b/i.test(q))return null;
