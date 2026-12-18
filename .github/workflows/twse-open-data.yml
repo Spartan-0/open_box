@@ -19,14 +19,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: market-data-cache
+          path: data-cache
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Fetch official daily open data
-        run: python market-intelligence/fetch_twse.py --out market-intelligence/public/twse_latest.json
+        run: python market-intelligence/fetch_twse.py --out data-cache/market-intelligence/public/twse_latest.json
       - name: Publish attributed snapshot (no quotes from restricted providers)
         run: |
           set -euo pipefail
+          cd data-cache
           git config user.name "Open Box data refresh"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add market-intelligence/public/twse_latest.json
@@ -34,5 +39,5 @@ jobs:
             echo "Snapshot unchanged"
           else
             git commit -m "Refresh TWSE daily open-data snapshot"
-            git push origin HEAD:main
+            git push origin HEAD:market-data-cache
           fi

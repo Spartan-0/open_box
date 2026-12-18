@@ -2,7 +2,7 @@
 // Dataset attributions: https://data.gov.tw/en/datasets/11548 and https://data.gov.tw/en/datasets/11764.
 export const TWSE_PRICE="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_AVG_ALL";
 export const TWSE_VALUE="https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL";
-export const TWSE_CACHE="https://raw.githubusercontent.com/Spartan-0/open_box/main/market-intelligence/public/twse_latest.json";
+export const TWSE_CACHE="https://raw.githubusercontent.com/Spartan-0/open_box/market-data-cache/market-intelligence/public/twse_latest.json";
 const KNOWN_TW=[
   [/\b(wistron|3231(?:\.TW)?)\b/i,"3231","Wistron"],
   [/\b(foxconn|hon hai|2317(?:\.TW)?)\b/i,"2317","Hon Hai / Foxconn"],
