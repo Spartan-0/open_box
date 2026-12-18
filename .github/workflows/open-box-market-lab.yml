@@ -12,6 +12,11 @@ on:
         type: string
         required: false
         default: ""
+      symbols:
+        description: "Optional research watchlist, 1–8 comma-separated tickers (uses ticker if blank)"
+        type: string
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -58,6 +63,18 @@ jobs:
             node graph_report.mjs "$TICKER" data/recent-news.json output/run
           fi
           cat output/run/graph_report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Compute multi-symbol trend research
+        env:
+          TICKER: ${{ inputs.ticker }}
+          SYMBOLS: ${{ inputs.symbols }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TICKER" ] && [ -z "$SYMBOLS" ]; then
+            python scan_market.py --symbols SPY,MSFT,NVDA --demo --out output/run/trend_report.json
+          else
+            python -m pip install -r requirements-market.txt
+            python scan_market.py --symbols "${SYMBOLS:-$TICKER}" --out output/run/trend_report.json
+          fi
       - name: Save report and virtual trade journal
         uses: actions/upload-artifact@v4
         with:
@@ -67,4 +84,5 @@ jobs:
             market-intelligence/output/run/results.json
             market-intelligence/output/run/graph_report.md
             market-intelligence/output/run/graph_results.json
+            market-intelligence/output/run/trend_report.json
           retention-days: 7

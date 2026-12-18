@@ -19,6 +19,17 @@ A reproducible, **paper-only research project** for learning time-series analysi
 
 The classification target is whether the next session open to the following session open increases. The predicted probability is an uncalibrated model score. The news feature is a simple lexical baseline, using only headlines from dates prior to the signal date (US Eastern time). It is not an LLM or a complete news service.
 
+## Dynamic watchlist research
+
+The optional `symbols` workflow input accepts **1–8 arbitrary supported ticker symbols** (e.g. `MSFT,AAPL,SPY`, examples only). If blank, it uses the single ticker or synthetic demo. The price provider supplies adjusted daily history; the scanner conservatively excludes today's potentially unfinished session. It computes trailing 20/60/200-session returns, moving-average alignment, annualized volatility and closing drawdown. These are descriptive research metrics, not forecasts or picks. Unsupported or insufficiently covered symbols are shown as unavailable.
+
+```bash
+python scan_market.py --symbols MSFT,AAPL,SPY --demo --out output/scan/trend_report.json
+python scan_market.py --symbols MSFT,AAPL,SPY --out output/scan/trend_report.json
+```
+
+The provider is optional and intended for personal research (see [yfinance terms notice](https://ranaroussi.github.io/yfinance/)); do not redistribute licensed data. No raw OHLCV or news articles are committed. The website accepts a local `trend_report.json` import for querying any symbols in that report, without uploading it. The GitHub Pages site has no credentials or real-time licensed market feed. A licensed data source and access-controlled backend are needed before providing live public quotes.
+
 ## Run locally
 
 Python 3.11+; no dependencies for the offline demo.

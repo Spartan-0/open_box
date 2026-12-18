@@ -41,3 +41,11 @@ test("news only for ticker, no future timestamps",()=>{
   assert.equal(headlinesFor(n,"AMD").length,0);
 });
 test("invalid graph rejected",()=>assert.throws(()=>validateGraph({...g,edges:[{from:"nope",to:"NVDA"}]})));
+import {validateTrendReport,answerTrendQuestion} from "./market_trends.mjs";
+test("arbitrary ticker in imported trend report",()=>{
+  const r=validateTrendReport({kind:"open-box-trend-research",schema_version:1,source:"demo",generated_at:when,rows:[{ticker:"XYZ",as_of:"2026-12-17",trend:"mixed alignment",return_20d_pct:1,return_60d_pct:0,return_200d_pct:2,volatility_60d_annualized_pct:12,drawdown_60d_pct:5}]});
+  assert.match(answerTrendQuestion(r,"XYZ trend"),/XYZ/);
+  assert.match(answerTrendQuestion(r,"AAPL trend"),/No matching ticker/);
+  assert.equal(answerTrendQuestion(r,"Who created this?"),null);
+  assert.equal(answerTrendQuestion(r,"XYZ supply chain"),null);
+});
