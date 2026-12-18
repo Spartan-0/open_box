@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Box | Private Market Data</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head><body><main>
+<header><div class="mark">OPEN BOX</div><span class="tag">Private research</span></header>
+<section><h1>US market data</h1><p>Request the latest eligible trade from the IEX feed. Coverage is not the consolidated US market.</p>
+<form id="search"><label for="symbol">US stock or ETF ticker</label><div class="input-row"><input id="symbol" value="AAPL" autocomplete="off" maxlength="16" required autocapitalize="characters"><button type="submit">Get latest trade</button></div></form>
+<div class="actions"><label><input type="checkbox" id="refresh"> Refresh every 15 seconds while this page is visible</label></div>
+<p id="status" role="status" aria-live="polite">Ready. Enter any supported US ticker.</p>
+</section>
+<section id="result" hidden>
+<div class="price-header"><h2 id="ticker"></h2><span id="freshness"></span></div>
+<div id="price" class="price"></div>
+<dl><dt>Trade time (UTC)</dt><dd id="trade-time"></dd><dt>Observation age</dt><dd id="age"></dd><dt>Source</dt><dd id="source"></dd><dt>Retrieved (UTC)</dt><dd id="retrieved"></dd><dt>Delivery</dt><dd id="delivery"></dd></dl>
+<p class="note">A recent trade is not an investment recommendation. Old trade timestamps can occur outside market hours or when a ticker is inactive on IEX.</p>
+</section></main></body></html>
