@@ -2,6 +2,7 @@
 // Dataset attributions: https://data.gov.tw/en/datasets/11548 and https://data.gov.tw/en/datasets/11764.
 export const TWSE_PRICE="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_AVG_ALL";
 export const TWSE_VALUE="https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL";
+export const TWSE_SEED=new URL("./twse_seed.json",import.meta.url).href;
 export const TWSE_CACHE="https://raw.githubusercontent.com/Spartan-0/open_box/market-data-cache/market-intelligence/public/twse_latest.json";
 const KNOWN_TW=[
   [/\b(wistron|3231(?:\.TW)?)\b/i,"3231","Wistron"],
@@ -74,6 +75,12 @@ export async function fetchQuote(code,{get=getJSON}={}){
     if(snapshot.kind!=="twse-open-data-snapshot")throw Error("Wrong snapshot");
     const quote=selectQuote(snapshot.prices,snapshot.valuations,code);
     if(quote)return {...quote,delivery:"cached exchange snapshot",collectedAt:snapshot.collected_at};
+  } catch {}
+  try {
+    const snapshot=await get(TWSE_SEED);
+    if(snapshot.kind!=="twse-open-data-snapshot")throw Error("Wrong snapshot");
+    const quote=selectQuote(snapshot.prices,snapshot.valuations,code);
+    if(quote)return {...quote,delivery:"dated website fallback (may be stale; external refresh unavailable)",collectedAt:snapshot.collected_at};
   } catch {}
   return null;
 }
