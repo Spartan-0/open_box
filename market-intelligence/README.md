@@ -90,3 +90,9 @@ SEC documentation: https://www.sec.gov/search-filings/edgar-application-programm
 - Evaluate risk and costs before considering any strategy. No future profit is guaranteed and no model result is advice to buy or sell securities or crypto. Never fund experiments with loans or essential savings.
 
 No real trading is implemented or planned for this educational version.
+
+## Exchange API adapter — Taiwan (automatic daily data)
+
+The browser chatbot can query the Taiwan Stock Exchange's open after-market datasets for Wistron (3231.TW), Foxconn (2317.TW) and other explicitly supplied TWSE symbols. The direct query uses official open-data APIs; if the browser cannot access them, the workflow refreshes an attributed public fallback snapshot on weekdays after the Taiwan market closes. This is **daily close data, not live tick data**. The displayed trading date and delivery method are explicit. Missing/invalid values are withheld; prices are not recommendations.
+
+Sources and terms: https://data.gov.tw/en/datasets/11548 and https://data.gov.tw/en/datasets/11764 (Open Government Data License v1.0). The public snapshot contains only this open data. For broader real-time data, use an authorized provider such as a private US quote subscription/API key, kept server-side. Never embed a key in a public webpage; do not redistribute licensed quotes without permission. 

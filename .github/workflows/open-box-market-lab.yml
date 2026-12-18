@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "market-intelligence/**"
+      - "!market-intelligence/public/**"
       - ".github/workflows/open-box-market-lab.yml"
   workflow_dispatch:
     inputs:
@@ -37,7 +38,7 @@ jobs:
       - name: Run offline unit tests
         run: |
           python -m unittest -v
-          node --test test_market_graph.mjs
+          node --test test_market_graph.mjs test_twse_market.mjs
       - name: Run paper-only historical research
         env:
           TICKER: ${{ inputs.ticker }}
