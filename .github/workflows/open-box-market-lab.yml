@@ -1,0 +1,46 @@
+name: Open Box Market Lab
+on:
+  workflow_dispatch:
+    inputs:
+      ticker:
+        description: "Optional historical ticker (blank = synthetic demo)"
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: market-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline unit tests
+        run: python -m unittest -v
+      - name: Run paper-only historical research
+        env:
+          TICKER: ${{ inputs.ticker }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TICKER" ]; then
+            python market_lab.py --demo --out output/run
+          else
+            python -m pip install -r requirements-market.txt
+            python fetch_prices.py "$TICKER" --period 5y --out data/prices.csv
+            python market_lab.py --prices data/prices.csv --out output/run
+          fi
+          cat output/run/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save report and virtual trade journal
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-lab-report
+          path: |
+            market-intelligence/output/run/report.md
+            market-intelligence/output/run/results.json
+          retention-days: 7

@@ -1,0 +1,2 @@
+# Optional external provider; offline demo and tests use only Python stdlib.
+yfinance>=0.2.65,<1.0

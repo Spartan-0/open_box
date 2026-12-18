@@ -1,0 +1,72 @@
+# Open Box · Market Intelligence Lab
+
+A reproducible, **paper-only research project** for learning time-series analysis, ML, news features, data ingestion, and risk management. No brokerage, API keys, real orders, or personal financial information. Starts with a virtual $100.
+
+## Start here (phone friendly)
+
+- Read the [generated demo report](DEMO_REPORT.md). It uses entirely synthetic data, so its results say nothing about real market performance.
+- Open the repository's **Actions** tab, select **Open Box Market Lab**, choose **Run workflow**, and leave the ticker field blank for Demo mode. The report is shown in the run summary and the detailed JSON/trade ledger is attached as an artifact. For historical-price research enter one supported ticker in the optional field. This is an on-demand workflow, not an automatic trading service.
+- No real payment or brokerage account is required.
+
+## What it does
+
+1. Validate dated OHLCV CSV data; optionally download adjusted historical prices on demand.
+2. Generate trailing price-return, moving-average, volatility and optional news-sentiment features.
+3. Train an inspectable logistic regression on the earlier 70% of sessions, with train-only scaling and a two-day target boundary purge.
+4. Evaluate the frozen model on the final 30% of sessions; execute hypothetical rebalances at the next open, never at the price used to create a signal.
+5. Compare a model strategy with a moving-average baseline and same-asset buy-and-hold; report virtual value, returns, closing drawdown, rebalances, equity and prediction journal.
+6. Apply a 25% target allocation limit, no leverage or shorting, modeled costs (15 bps per side), and a drawdown-triggered trading halt (not a guaranteed loss limit).
+
+The classification target is whether the next session open to the following session open increases. The predicted probability is an uncalibrated model score. The news feature is a simple lexical baseline, using only headlines from dates prior to the signal date (US Eastern time). It is not an LLM or a complete news service.
+
+## Run locally
+
+Python 3.11+; no dependencies for the offline demo.
+
+```bash
+cd market-intelligence
+python -m unittest -v
+python market_lab.py --demo --out output/demo
+```
+
+To test real historical data, provide a sorted CSV with columns `date,open,high,low,close,volume` (ISO dates, at least 160 sessions). Use a consistent adjusted-price convention, with positive valid OHLC prices.
+
+```bash
+python market_lab.py --prices data/example.csv --out output/history
+```
+
+Optional provider download (network/service availability and its terms apply; optional and not tested with live network in the initial setup):
+
+```bash
+python -m pip install -r requirements-market.txt
+python fetch_prices.py NVDA --period 5y --out data/NVDA.csv
+python market_lab.py --prices data/NVDA.csv --out output/NVDA
+```
+
+NVDA is a research example, not a purchase recommendation. The downloadable data is adjusted historical data from an external source; the user must verify it. Real corporate actions and point-in-time data revisions need more rigorous handling before further research.
+
+## News and financial statements
+
+Provide a CSV with `published_at,headline` (timestamps must include an offset or Z). Only headlines known before the given date enter the simple lexicon feature. Use news for the same asset, do not mix unrelated tickers, verify publication times and avoid later edits.
+
+```bash
+python market_lab.py --prices data/NVDA.csv --news data/news.csv --out output/with-news
+```
+
+The SEC adapter downloads public filings metadata and company facts when run locally with a descriptive `SEC_USER_AGENT` environment variable containing a genuine contact email. Data stays local; this adapter deliberately does not turn raw facts into model inputs yet, because historical statements can be restated.
+
+```bash
+python fetch_sec.py 1045810 --out data/sec
+```
+
+SEC documentation: https://www.sec.gov/search-filings/edgar-application-programming-interfaces
+
+## Research standards and next milestones
+
+- The first demo is a historical simulation, not a forward paper portfolio.
+- A real research study should use a broad, survivorship-aware universe, verified point-in-time prices and filings, walk-forward retraining across different market regimes, independent holdout data, and a broad-market benchmark at risk-matched exposure.
+- Use the [forward-only paper journal template](PAPER_JOURNAL.md) after historical evaluation. Timestamp and freeze assumptions before observing outcomes.
+- News and SEC data features need validated historical availability and better semantic analysis; the project intentionally begins with a transparent baseline.
+- Evaluate risk and costs before considering any strategy. No future profit is guaranteed and no model result is advice to buy or sell securities or crypto. Never fund experiments with loans or essential savings.
+
+No real trading is implemented or planned for this educational version.
