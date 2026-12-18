@@ -1,5 +1,10 @@
 name: Open Box Market Lab
 on:
+  push:
+    branches: [main]
+    paths:
+      - "market-intelligence/**"
+      - ".github/workflows/open-box-market-lab.yml"
   workflow_dispatch:
     inputs:
       ticker:
@@ -21,8 +26,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Run offline unit tests
-        run: python -m unittest -v
+        run: |
+          python -m unittest -v
+          node --test test_market_graph.mjs
       - name: Run paper-only historical research
         env:
           TICKER: ${{ inputs.ticker }}
@@ -36,6 +46,18 @@ jobs:
             python market_lab.py --prices data/prices.csv --out output/run
           fi
           cat output/run/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Analyze company dependency graph and recent news
+        env:
+          TICKER: ${{ inputs.ticker }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TICKER" ]; then
+            node graph_report.mjs NVDA "" output/run
+          else
+            python fetch_news.py "$TICKER" --out data/recent-news.json
+            node graph_report.mjs "$TICKER" data/recent-news.json output/run
+          fi
+          cat output/run/graph_report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Save report and virtual trade journal
         uses: actions/upload-artifact@v4
         with:
@@ -43,4 +65,6 @@ jobs:
           path: |
             market-intelligence/output/run/report.md
             market-intelligence/output/run/results.json
+            market-intelligence/output/run/graph_report.md
+            market-intelligence/output/run/graph_results.json
           retention-days: 7

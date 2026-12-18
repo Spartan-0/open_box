@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "description": "Starter semiconductor dependency graph; documented relationships as of the cited filing, not a complete or live supplier map.",
+  "sources": {
+    "nvda-2026-10k": {
+      "title": "NVIDIA FY2026 Form 10-K — Manufacturing and Competition",
+      "available_from": "2026-02-25T21:42:19Z",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "evidence": "NVIDIA identifies foundries, memory producers, packaging technology and assembly/testing partners and describes competition."
+    }
+  },
+  "nodes": [
+    {"id":"NVDA","name":"NVIDIA","aliases":["Nvidia","NVIDIA","NVDA"],"type":"company"},
+    {"id":"TSM","name":"TSMC","aliases":["TSMC","TSM","Taiwan Semiconductor"],"type":"company"},
+    {"id":"005930.KS","name":"Samsung Electronics","aliases":["Samsung","005930.KS"],"type":"company"},
+    {"id":"MU","name":"Micron Technology","aliases":["Micron","MU"],"type":"company"},
+    {"id":"000660.KS","name":"SK Hynix","aliases":["SK Hynix","Hynix","000660.KS"],"type":"company"},
+    {"id":"2317.TW","name":"Hon Hai (Foxconn)","aliases":["Hon Hai","Foxconn","2317.TW"],"type":"company"},
+    {"id":"3231.TW","name":"Wistron","aliases":["Wistron","3231.TW"],"type":"company"},
+    {"id":"FN","name":"Fabrinet","aliases":["Fabrinet","FN"],"type":"company"},
+    {"id":"COWOS","name":"CoWoS packaging","aliases":["CoWoS","chip packaging","packaging technology"],"type":"technology"},
+    {"id":"WAFER_INPUTS","name":"Wafer inputs (illustrative category)","aliases":["wafer inputs","silicon","raw materials","materials"],"type":"material_category"},
+    {"id":"CLOUD","name":"Cloud / data-center customers (category)","aliases":["cloud providers","data centers","cloud customers"],"type":"customer_category"},
+    {"id":"AMD","name":"AMD","aliases":["AMD","Advanced Micro Devices"],"type":"company"}
+  ],
+  "edges": [
+    {"from":"TSM","to":"NVDA","kind":"supply","channel":"semiconductor wafer manufacturing","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"005930.KS","to":"NVDA","kind":"supply","channel":"wafer manufacturing and memory","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"MU","to":"NVDA","kind":"supply","channel":"memory components","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"000660.KS","to":"NVDA","kind":"supply","channel":"memory components","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"2317.TW","to":"NVDA","kind":"supply","channel":"assembly, testing or packaging","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"3231.TW","to":"NVDA","kind":"supply","channel":"assembly, testing or packaging","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"FN","to":"NVDA","kind":"supply","channel":"assembly, testing or packaging","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"COWOS","to":"NVDA","kind":"technology","channel":"semiconductor packaging technology","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"AMD","to":"NVDA","kind":"competition","channel":"competition in compute and networking markets","evidence":"documented","source":"nvda-2026-10k"},
+    {"from":"WAFER_INPUTS","to":"TSM","kind":"supply","channel":"generic manufacturing input, not a named supplier or contract","evidence":"illustrative"},
+    {"from":"NVDA","to":"CLOUD","kind":"supply","channel":"generic AI infrastructure customer category, not a named contract","evidence":"illustrative"}
+  ]
+}

@@ -5,7 +5,7 @@ A reproducible, **paper-only research project** for learning time-series analysi
 ## Start here (phone friendly)
 
 - Read the [generated demo report](DEMO_REPORT.md). It uses entirely synthetic data, so its results say nothing about real market performance.
-- Open the repository's **Actions** tab, select **Open Box Market Lab**, choose **Run workflow**, and leave the ticker field blank for Demo mode. The report is shown in the run summary and the detailed JSON/trade ledger is attached as an artifact. For historical-price research enter one supported ticker in the optional field. This is an on-demand workflow, not an automatic trading service.
+- Open the repository's **Actions** tab, select **Open Box Market Lab**, choose **Run workflow**, and leave the ticker field blank for Demo mode. The report is shown in the run summary and the detailed JSON/trade ledger is attached as an artifact. For historical-price research enter one supported ticker in the optional field. Manual execution supports a historical ticker and recent headlines; project-file changes trigger offline synthetic CI. This is not a trading service.
 - No real payment or brokerage account is required.
 
 ## What it does
@@ -44,6 +44,15 @@ python market_lab.py --prices data/NVDA.csv --out output/NVDA
 ```
 
 NVDA is a research example, not a purchase recommendation. The downloadable data is adjusted historical data from an external source; the user must verify it. Real corporate actions and point-in-time data revisions need more rigorous handling before further research.
+
+## Company dependency graph and website chatbot (v2)
+ 
+- The [knowledge graph](knowledge_graph.json) starts with evidenced NVIDIA supply, technology and competitor relationships, plus separately marked illustrative material and customer categories. The source is the 2026 Form 10-K, dated at its public filing time. It is not a comprehensive or live supplier map.
+- The shared JavaScript engine explores bounded direct and indirect relationships, filters documented edges by source availability, and labels scenario effects as hypothetical. It does not invent relationship sizes, correlations, event outcomes, or stock probabilities.
+- Run `node --test test_market_graph.mjs` and `node graph_report.mjs NVDA "" output/graph-demo` with Node 22+. The website extension uses the same graph/engine entirely in the browser.
+- For historical-ticker workflow runs, the optional provider also attempts recent-news retrieval; headlines are tagged for contract, regulatory, supply, management, earnings and other scenarios. The workflow publishes derived categories and source URLs in the research report, not article text. The latest feed is NOT automatically used for historical ML or published as a live website news feed.
+- To use the website, ask its existing Open Box Assistant **"Who supplies NVIDIA?"**, **"What if NVIDIA CEO resigns?"** or **"What if TSMC has a supply disruption?"**. It queries the starter graph and uses the original answers for other site questions. Source links are included; no API keys are required.
+- Next research milestone: collect verified, timestamped historical events and point-in-time relationship data, then perform matched event studies with market/sector benchmarks. Only after out-of-sample evidence would graph features enter the historical model.
 
 ## News and financial statements
 
